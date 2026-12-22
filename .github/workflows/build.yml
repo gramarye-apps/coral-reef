@@ -1,0 +1,104 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: ./.github/actions/setup-godot
+      - name: Test the web page
+        run: |
+          npm ci
+          npm test
+      - name: Test the app
+        run: |
+          godot --headless --path godot --import
+          godot --headless --path godot --script res://tests/solver_test.gd
+          godot --headless --path godot --script res://tests/game_test.gd
+      - name: Build a test APK
+        run: |
+          # Its own package name, so it installs beside the released app.
+          sed -i 's/^package\/unique_name=.*/package\/unique_name="com.gramaryeos.coralreef.test"/; s/^package\/name=.*/package\/name="Coral Reef test"/' godot/export_presets.cfg
+          godot --headless --path godot --export-debug "Android" build/coral-reef-test.apk
+          test -s godot/build/coral-reef-test.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coral-reef-test
+          path: godot/build/coral-reef-test.apk
+
+  # Runs for a version tag, and by hand to try a signed build before tagging.
+  signed:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: write
+    env:
+      # SHA-256 of the release certificate. Phones refuse an update signed with any other key.
+      CERTIFICATE: 8615cbfede4d6dd9965f9a9e3a2c566328bbfeabe2d6615b812a97a3a5f2dff1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-godot
+      - name: Read the version
+        run: |
+          version=$(sed -n 's/^version\/name="\(.*\)"$/\1/p' godot/export_presets.cfg)
+          test -n "$version"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match version $version in godot/export_presets.cfg" >&2
+            exit 1
+          fi
+          echo "APK=coral-reef-$version.apk" >> "$GITHUB_ENV"
+      - name: Build the signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.p12
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: coralreef
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          trap 'rm -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"' EXIT
+          (umask 077; printf %s "$KEYSTORE_BASE64" | base64 -d > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH")
+          godot --headless --path godot --import
+          godot --headless --path godot --export-release "Android" "build/$APK"
+          mkdir dist
+          mv "godot/build/$APK" dist/
+      - name: Check the signature
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs "dist/$APK" | tee certs.txt
+          grep -q "certificate SHA-256 digest: $CERTIFICATE" certs.txt
+      - name: Add licences and checksum
+        run: |
+          godot_source=https://raw.githubusercontent.com/godotengine/godot/4.8-stable
+          {
+            echo "Coral Reef"; echo; cat LICENSE
+            echo; echo "Godot Engine"; echo; curl -sSfL --retry 3 "$godot_source/LICENSE.txt"
+            echo; echo "Third-party parts of Godot Engine"; echo; curl -sSfL --retry 3 "$godot_source/COPYRIGHT.txt"
+          } > dist/LICENSES.txt
+          cd dist && sha256sum "$APK" > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coral-reef-signed
+          path: dist/
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "Coral Reef ${GITHUB_REF_NAME#v}" --generate-notes

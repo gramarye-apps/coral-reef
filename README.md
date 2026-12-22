@@ -1,8 +1,11 @@
-# Reef
+# Coral Reef
 
 A small puzzle game in the spirit of the wooden "a puzzle a day" calendar
 puzzle. Cover a reef with coral pieces so that the squares left uncovered are
 exactly the holes its fish need.
+
+Play it at <https://coral-reef.gramarye-os.app>, or get the Android app from the
+[releases](https://github.com/gramarye-apps/coral-reef/releases).
 
 It comes in two versions that play by the same rules and deal the same reefs:
 
@@ -77,27 +80,51 @@ and nothing else from this folder should be published.
 The app is a Godot 4.8 project in `godot/`. Building it needs:
 
 - Godot 4.8 with its Android export templates (4.8.stable) installed.
-- JDK 17 and an Android SDK (command-line tools, platform-tools, build-tools
-  and one platform), with their paths set in Godot's editor settings.
+- JDK 17 or newer and an Android SDK with the packages `cmdline-tools;latest`,
+  `platform-tools`, `build-tools;36.1.0` and `platforms;android-36`, with
+  their paths and a debug keystore set in Godot's editor settings.
 
 From the repository root:
 
 ```
 godot --headless --path godot --import
-godot --headless --path godot --export-debug "Android" build/reef-debug.apk
+godot --headless --path godot --export-debug "Android" build/coral-reef-debug.apk
 ```
 
-The result is `godot/build/reef-debug.apk`: a debug build signed with Godot's
-debug key, package `dev.chris.reef`, for 64-bit ARM phones on Android 7.0 or
-newer. Install it with `adb install -r -t godot/build/reef-debug.apk`, or open
+The result is `godot/build/coral-reef-debug.apk`: a debug build signed with Godot's
+debug key, package `com.gramaryeos.coralreef`, for 64-bit ARM phones on Android 7.0 or
+newer. Install it with `adb install -r -t godot/build/coral-reef-debug.apk`, or open
 it on the phone. A 32-bit phone, or one older than Android 7.0, cannot run it;
 the web page works there.
 
-For a store release, add a release preset with your own keystore.
+### Releases
 
-The APK contains the Godot engine, which is MIT-licensed as well. Godot asks
-that anything you distribute carry its licence text, for example its
-`LICENSE.txt` placed next to the APK or shown in an about screen.
+GitHub Actions tests every push and builds a test APK, kept as an artifact of
+the run. It has its own package name, so it installs beside the released app.
+
+To publish a version, set `version/name` and `version/code` in
+`godot/export_presets.cfg` (1.2.3 has the code 10203), commit, and push a tag
+of the same version:
+
+```
+git tag v1.2.3
+git push origin v1.2.3
+```
+
+The build signs the APK and attaches it to a GitHub release. To try a signed
+APK first, run the Build workflow by hand; it stops short of the release.
+
+The release certificate has this SHA-256 fingerprint:
+
+```
+8615cbfede4d6dd9965f9a9e3a2c566328bbfeabe2d6615b812a97a3a5f2dff1
+```
+
+The key is in the `release` environment's secrets, `ANDROID_KEYSTORE_BASE64`
+and `ANDROID_KEYSTORE_PASSWORD`. A fork needs a key of its own.
+
+The APK contains the Godot engine, which is MIT-licensed as well. Each release
+carries Godot's licence texts in `LICENSES.txt`, next to the APK.
 
 ### Using the app
 

@@ -1,0 +1,52 @@
+name: Set up Godot
+description: Install Godot with its Android export templates and point it at the runner's Android SDK
+
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/godot
+          ~/.local/share/godot/export_templates
+        key: godot-4.8-stable-android
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        base=https://github.com/godotengine/godot/releases/download/4.8-stable
+        templates=~/.local/share/godot/export_templates/4.8.stable
+        cd "$RUNNER_TEMP"
+        curl -sSfL --retry 3 -o godot.zip "$base/Godot_v4.8-stable_linux.x86_64.zip"
+        curl -sSfL --retry 3 -o templates.tpz "$base/Godot_v4.8-stable_export_templates.tpz"
+        sha256sum -c <<'SUMS'
+        df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  godot.zip
+        b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  templates.tpz
+        SUMS
+        mkdir -p ~/godot "$templates"
+        unzip -q godot.zip -d ~/godot
+        mv ~/godot/Godot_v4.8-stable_linux.x86_64 ~/godot/godot
+        unzip -qj templates.tpz templates/android_debug.apk templates/android_release.apk templates/version.txt -d "$templates"
+        rm godot.zip templates.tpz
+    - shell: bash
+      run: |
+        echo "$HOME/godot" >> "$GITHUB_PATH"
+        # The SDK packages that Godot 4.8 asks for.
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.1.0" "platforms;android-36" "platform-tools" > /dev/null || true
+        test -x "$ANDROID_HOME/build-tools/36.1.0/apksigner"
+        test -d "$ANDROID_HOME/platforms/android-36"
+        # A throwaway key for test APKs. Godot wants one set even for a release build.
+        "$JAVA_HOME_17_X64/bin/keytool" -genkeypair -keystore ~/debug.keystore -alias androiddebugkey \
+          -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+          -dname "CN=Android Debug,O=Android,C=US"
+        mkdir -p ~/.config/godot
+        cat > ~/.config/godot/editor_settings-4.8.tres <<SETTINGS
+        [gd_resource type="EditorSettings" format=3]
+
+        [resource]
+        export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+        export/android/android_sdk_path = "$ANDROID_HOME"
+        export/android/debug_keystore = "$HOME/debug.keystore"
+        export/android/debug_keystore_user = "androiddebugkey"
+        export/android/debug_keystore_pass = "android"
+        SETTINGS
