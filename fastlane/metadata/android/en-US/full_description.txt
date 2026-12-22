@@ -1,0 +1,11 @@
+A small puzzle game in the spirit of the wooden "a puzzle a day" calendar puzzle.
+
+Each reef is a grid of squares, and you get six coral pieces to lay on it. The squares you leave uncovered become the holes the fish live in:
+
+* Clownfish need one square each.
+* Blue tangs need two touching squares.
+* No two holes may touch, not even at a corner.
+
+More fish makes a harder reef. The first reefs have three fish, and from reef 22 on there are eight. Every reef can be finished, and a reef number is the same puzzle for everyone. If you get stuck, ask for a hint or look at the answer.
+
+The game works offline and asks for no permissions.
