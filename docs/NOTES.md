@@ -1,4 +1,4 @@
-# Reef: design and layout notes
+# Coral Reef: design and layout notes
 
 The background that does not fit in the README: how deals are made, the
 numbers the solver is checked against, the layout rules of the app, and the
@@ -112,8 +112,8 @@ or `loose` (edges only).
 ## Testing the app on a phone over adb
 
 ```
-adb install -r -t godot/build/reef-debug.apk
-adb shell monkey -p dev.chris.reef -c android.intent.category.LAUNCHER 1
+adb install -r -t godot/build/coral-reef-debug.apk
+adb shell monkey -p com.gramaryeos.coralreef -c android.intent.category.LAUNCHER 1
 ```
 
 The tools are in `godot/tests/` and run from the repository root with
@@ -140,7 +140,7 @@ What makes a session on a real device reliable:
 - Redirect adb's stdin (`</dev/null`) inside loops. adb reads stdin and
   swallows the rest of a plan after the first tap.
 - Confirm from the app's own state that a tap landed, not from the number of
-  taps sent: `adb shell run-as dev.chris.reef cat files/reef.cfg` prints the
+  taps sent: `adb shell run-as com.gramaryeos.coralreef cat files/reef.cfg` prints the
   reef the phone is really on.
 - Measure button positions on every screen you drive. A caption that grows
   from one screen to the next pushes the button beside it out from under a

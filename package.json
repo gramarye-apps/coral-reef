@@ -1,8 +1,8 @@
 {
   "name": "coral-reef",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Reef: a coral and fish puzzle in the spirit of the wooden calendar puzzle. A web page (plain HTML, CSS and JavaScript) and an Android app (Godot 4.8) with the same rules and deals.",
+  "description": "Coral Reef: a coral and fish puzzle in the spirit of the wooden calendar puzzle. A web page (plain HTML, CSS and JavaScript) and an Android app (Godot 4.8) with the same rules and deals.",
   "type": "commonjs",
   "scripts": {
     "serve": "python3 tools/serve.py 8771",
