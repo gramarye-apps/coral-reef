@@ -190,6 +190,7 @@ button.active { background: rgba(246, 165, 92, 0.28); border-color: var(--accent
 #status.warn { color: #ffb3b3; }
 #status.good { color: #b9f5c8; }
 .help { text-align: center; color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+.help a { color: var(--ink); }
 
 #banner {
   position: fixed;
