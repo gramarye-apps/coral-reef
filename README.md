@@ -95,6 +95,10 @@ the web page works there.
 
 For a store release, add a release preset with your own keystore.
 
+The APK contains the Godot engine, which is MIT-licensed as well. Godot asks
+that anything you distribute carry its licence text, for example its
+`LICENSE.txt` placed next to the APK or shown in an about screen.
+
 ### Using the app
 
 - Tap a piece to select it, then tap a square or drag to place it.
@@ -179,6 +183,6 @@ the pack.
 
 ## Licence
 
-No licence has been chosen yet. Until one is added, the default applies: other
-people may look at the code, but may not use, change or share it without the
-owner's permission.
+MIT. Anyone may use, copy, change and share this software, including for
+sale, as long as its copyright notice and this permission notice stay with it.
+The full text is in the [LICENSE](LICENSE) file.

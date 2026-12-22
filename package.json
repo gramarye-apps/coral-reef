@@ -17,7 +17,7 @@
     "exact-cover",
     "godot"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "devDependencies": {
     "acorn": "^8.15.0",
     "puppeteer-core": "^26.3.0"
