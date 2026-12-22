@@ -1,0 +1,216 @@
+:root {
+  --cell: 48px;
+  --tray: 24px;
+  --water1: #0a3357;
+  --water2: #17618f;
+  --sand: #ecd9a8;
+  --sand-edge: #c9ad74;
+  --hole: #12466e;
+  --home: #0d3a5e;
+  --ink: #eef8ff;
+  --muted: #a9cbe0;
+  --bad: #8a2634;
+  --accent: #f6a55c;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(120% 90% at 50% 0%, var(--water2), var(--water1) 72%);
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  padding: 6px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover { background: rgba(255, 255, 255, 0.17); }
+button:active { transform: translateY(1px); }
+button.primary { background: var(--accent); color: #2b1a08; border-color: transparent; font-weight: 700; }
+button.primary:hover { background: #ffb877; }
+button:disabled { opacity: 0.45; cursor: default; }
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 12px 16px;
+}
+.brand { font-weight: 800; font-size: 20px; letter-spacing: 0.5px; }
+.logo { margin-right: 4px; }
+.deals, .tools, .pieceTools, .stepper { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.deals input {
+  width: 5.5em;
+  font: inherit;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+.meta, .muted { color: var(--muted); font-size: 14px; }
+.stepper button { padding: 4px 10px; }
+.stepperLabel { color: var(--muted); font-size: 14px; }
+#fishCount { min-width: 1.2em; text-align: center; font-weight: 700; }
+
+main { padding: 4px 16px 32px; }
+#sea { position: relative; display: flex; flex-direction: column; align-items: center; }
+/* the stretch of water where the fish without a home search for one; the fish
+   themselves are drawn in #fishLayer, over the board and the strip */
+#school {
+  width: min(100%, calc(var(--cols) * var(--cell) + 96px)); /* a little wider than the reef */
+  height: 64px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(9, 51, 87, 0.6), rgba(9, 51, 87, 0.22));
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+#stage { display: flex; justify-content: center; padding: 2px 0 14px; }
+
+#board {
+  position: relative;
+  width: calc(var(--cols) * var(--cell));
+  height: calc(var(--rows) * var(--cell));
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cell { position: absolute; width: var(--cell); height: var(--cell); padding: 2px; cursor: pointer; }
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 22%;
+  background: linear-gradient(160deg, var(--sand), #dcc08a);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.cell.open::before {
+  background: linear-gradient(160deg, #b99e6a, #a58a57);
+}
+.cell.claimed::before, .cell.home::before {
+  background: radial-gradient(circle at 50% 40%, #2a7fb8, var(--home) 72%);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45);
+}
+.cell.bad::before {
+  background: radial-gradient(circle, #b33a4c, var(--bad));
+  box-shadow: inset 0 0 0 3px #ff9a9a;
+}
+.cell.hintCell::before { box-shadow: inset 0 0 0 3px #fff3b0, 0 0 14px 4px rgba(255, 243, 176, 0.7); }
+/* the holes Cheat shows for the fish: a brighter hole with a pale rim, and the fish that will take it */
+.cell.solHole::before {
+  background: radial-gradient(circle at 50% 40%, #4aa3dc, #1d5f8f 72%);
+  box-shadow: inset 0 0 0 2px #d8f1ff;
+}
+.solFish {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--cell) * 0.74);
+  line-height: 1;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.solFish.big { font-size: calc(var(--cell) * 1.08); }
+.cell.shake { animation: shake 0.3s; }
+.cell.dropOk::before { box-shadow: inset 0 0 0 3px #b9f5c8; }
+
+#fishLayer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.swimmer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  height: 1em;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  will-change: transform;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.swimmer.single { font-size: 34px; }
+.swimmer.big { font-size: 44px; }
+.bubble {
+  position: absolute;
+  margin: -3px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  animation: rise 1.2s ease-out forwards;
+}
+@keyframes rise {
+  from { transform: translate(0, 0); opacity: 0.8; }
+  to { transform: translate(6px, -44px); opacity: 0; }
+}
+
+#tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  min-height: calc(var(--tray) * 5);
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.14);
+}
+.piece, .outline { position: absolute; display: grid; touch-action: none; z-index: 2; }
+.piece { cursor: grab; }
+/* where Cheat shows a piece has to go: its colour, see-through, a dashed rim on every square */
+.outline { pointer-events: none; cursor: default; }
+.outline .u[style] { box-shadow: inset 0 0 0 2px #ffffff; outline: 2px dashed rgba(255, 255, 255, 0.9); outline-offset: -5px; }
+button.active { background: rgba(246, 165, 92, 0.28); border-color: var(--accent); }
+#tray .piece { position: relative; }
+.piece .u { width: var(--unit); height: var(--unit); border-radius: 22%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12), inset 0 3px 0 rgba(255, 255, 255, 0.28); }
+.piece.sel { filter: drop-shadow(0 0 5px #ffffff) drop-shadow(0 0 2px #ffffff); }
+.piece.hint { animation: pulse 0.9s ease-in-out infinite; }
+.piece.ghost { opacity: 0.8; pointer-events: none; z-index: 6; cursor: grabbing; }
+.piece.ghost.bad .u { background: #9b3446 !important; }
+.piece.resting .u { background: #9b3446 !important; box-shadow: inset 0 0 0 2px #ffb3b3; }
+.piece.resting { opacity: 0.94; }
+.piece.shake { animation: shake 0.3s; }
+.piece:active { cursor: grabbing; }
+/* a finished reef: the pieces bloom into coral */
+.piece.coral .u {
+  border-radius: 50%;
+  box-shadow: inset -3px -4px 0 rgba(0, 0, 0, 0.2), inset 3px 3px 0 rgba(255, 255, 255, 0.35);
+  animation: bloom 0.9s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+
+.pieceTools { justify-content: center; padding: 4px 0 10px; }
+#status { text-align: center; min-height: 1.5em; margin: 10px 0 0; font-weight: 600; }
+#status.warn { color: #ffb3b3; }
+#status.good { color: #b9f5c8; }
+.help { text-align: center; color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+
+#banner {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(8, 40, 66, 0.94);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  z-index: 20;
+}
+#banner[hidden] { display: none; }
+.bannerText { font-size: 18px; font-weight: 700; }
+
+@keyframes pulse { 0%, 100% { filter: drop-shadow(0 0 2px #fff3b0); } 50% { filter: drop-shadow(0 0 10px #fff3b0); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes bloom { from { transform: scale(0.55); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .piece.hint, .cell.shake, .piece.shake, .piece.coral .u { animation: none; }
+}

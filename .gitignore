@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# Godot's editor cache
+godot/.godot/
+
+# the exported APK and screenshots; the empty .gdignore keeps this folder out of Godot's resource scan
+godot/build/*
+!godot/build/.gdignore
+
+# screenshots written by the browser test
+test/shots/
+
+# editors and systems
+.DS_Store
+*.swp

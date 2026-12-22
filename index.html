@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reef: a coral puzzle</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐠</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">🐠</span> Reef</div>
+    <nav class="deals" aria-label="Reef number">
+      <button id="prev" title="Previous reef" aria-label="Previous reef">◀</button>
+      <label for="level">Reef</label>
+      <input id="level" type="number" min="1" max="999999" value="1" inputmode="numeric" aria-label="Reef number">
+      <button id="next" title="Next reef" aria-label="Next reef">▶</button>
+      <span id="meta" class="meta">dealing…</span>
+    </nav>
+    <div class="tools">
+      <div class="stepper" title="How many fish need a home. More fish is harder.">
+        <button id="fishDown" aria-label="Fewer fish">−</button>
+        <span id="fishCount">–</span>
+        <button id="fishUp" aria-label="More fish">+</button>
+        <span class="stepperLabel">fish</span>
+      </div>
+      <button id="undo" title="Undo the last move (Ctrl+Z)">Undo</button>
+      <button id="reset" title="Take all pieces back">Reset</button>
+      <button id="hint" class="primary" title="Show one piece that belongs somewhere">Hint</button>
+      <button id="cheat" title="Show the whole answer: an outline for every piece, and the holes the fish will take">Cheat</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="sea">
+      <div id="school" aria-label="Fish still looking for a home"></div>
+      <div id="stage"><div id="board" aria-label="Reef board"></div></div>
+    </div>
+    <div class="pieceTools">
+      <span class="muted" id="pieceHint">Tap a piece, then Rotate or Flip. Or drag it onto the reef.</span>
+      <button id="rotate" title="Rotate the selected piece (R)">Rotate</button>
+      <button id="flip" title="Flip the selected piece (F)">Flip</button>
+      <button id="takeBack" title="Take the selected piece off the reef (Backspace)">Take back</button>
+    </div>
+    <div id="tray" aria-label="Coral pieces"></div>
+    <p id="status" aria-live="polite"></p>
+    <div id="banner" hidden>
+      <div class="bannerText"></div>
+      <button id="nextDeal" class="primary">Next reef →</button>
+    </div>
+    <p class="help">Drag coral onto the reef, or tap a piece and then tap a square. Every fish needs its own hole: <span id="ruleText"></span> <span id="tangRule" hidden>A blue tang needs two touching squares for its home.</span></p>
+  </main>
+
+  <script src="solver.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

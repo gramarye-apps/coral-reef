@@ -1,0 +1,25 @@
+{
+  "name": "coral-reef",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reef: a coral and fish puzzle in the spirit of the wooden calendar puzzle. A web page (plain HTML, CSS and JavaScript) and an Android app (Godot 4.8) with the same rules and deals.",
+  "type": "commonjs",
+  "scripts": {
+    "serve": "python3 tools/serve.py 8771",
+    "test": "node test/solver.test.mjs && node test/ui.test.mjs",
+    "test:ui": "node test/ui.test.mjs",
+    "deals": "node tools/make-deals.mjs 300 all",
+    "escheck": "node tools/escheck.cjs game.js solver.js worker.js"
+  },
+  "keywords": [
+    "puzzle",
+    "polyomino",
+    "exact-cover",
+    "godot"
+  ],
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "acorn": "^8.15.0",
+    "puppeteer-core": "^26.3.0"
+  }
+}
