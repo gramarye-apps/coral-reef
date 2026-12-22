@@ -587,15 +587,21 @@ await shot('02-won');
     for (const mv of await solution()) await drop(mv);
     await page.waitForFunction(() => window.__reef.won === true, { timeout: 10000 }).catch(() => {});
     await page.waitForFunction(() => window.__reef.bannerShown === true, { timeout: 10000 }).catch(() => {});
-    await sleep(1200);
-    st = await state();
-    const turned = st.swimmers.filter((f) => f.kind === 'big' && f.vertical);
-    const lying = st.swimmers.filter((f) => f.kind === 'big' && !f.vertical);
+    // a fish may still be turning when the banner shows, longer on a slow machine
+    let turned, settled;
+    for (let i = 0; i < 50 && !settled; i++) {
+      await sleep(200);
+      st = await state();
+      turned = st.swimmers.filter((f) => f.kind === 'big' && f.vertical);
+      const lying = st.swimmers.filter((f) => f.kind === 'big' && !f.vertical);
+      settled =
+        turned.length > 0 &&
+        turned.every((f) => Math.abs(Math.abs(f.angle) - Math.PI / 2) < 0.5) &&
+        lying.every((f) => Math.abs(f.angle) < 0.5);
+    }
     check(
       'a tang in an upright pair stands on its side, nose up (reef ' + level + ')',
-      turned.length > 0 &&
-        turned.every((f) => Math.abs(Math.abs(f.angle) - Math.PI / 2) < 0.5) &&
-        lying.every((f) => Math.abs(f.angle) < 0.5),
+      settled,
       turned.map((f) => `angle ${f.angle.toFixed(2)}`).join('; ') || 'no upright tang'
     );
     break;
